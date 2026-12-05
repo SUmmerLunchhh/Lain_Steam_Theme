@@ -124,6 +124,7 @@
   // ---------- 开机音 ----------
   let startupBuffer = null;
   let startupPlayed = false;
+  let bootDeferred = false; // 后台启动：等真正到前台再出声
 
   function base64ToBytes(b64) {
     const bin = atob(b64);
@@ -631,6 +632,10 @@
     setOutputMuted(false);
     setHum(true);
     if (unlocked) startHum();
+    if (bootDeferred) {
+      bootDeferred = false;
+      startBootAudio();
+    }
   }
 
   // 窗口被别的程序盖住时页面仍是 visible，只能靠失焦判断
@@ -667,14 +672,43 @@
     false
   );
 
+  function isForeground() {
+    try {
+      return document.hasFocus() && !document.hidden;
+    } catch (e) {
+      return true;
+    }
+  }
+
+  // 真正开始出声（只在前台调用）
+  function startBootAudio() {
+    startHum();
+    playStartup();
+  }
+
   (function tryBoot() {
     if (!ensureCtx()) return;
     loadStartup();
     loadNav();
-    if (ctx.state === "running") {
-      startHum();
-      playStartup();
+    if (ctx.state !== "running") return;
+
+    if (isForeground()) {
+      startBootAudio();
+      return;
     }
+
+    // 后台启动（开机自启）：先观察一会儿，看会不会拿到焦点
+    let tries = 0;
+    const timer = setInterval(function () {
+      tries++;
+      if (isForeground()) {
+        clearInterval(timer);
+        startBootAudio();
+      } else if (tries >= 4) {
+        clearInterval(timer);
+        bootDeferred = true; // 之后交给 focus 事件
+      }
+    }, 400);
   })();
 
   // ===== LAIN DEBUG OVERLAY 起（临时，发布前删除；见 docs/DEBUG_OVERLAY.md）=====
