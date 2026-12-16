@@ -31,6 +31,21 @@
   let duckTimer = null;
   let activeUntil = 0; // 当前一次性音效预计播完的时间点
 
+  // 两个独立开关由 Millennium 的条件 CSS 通过自定义属性传进来
+  function flagOn(name) {
+    try {
+      return getComputedStyle(document.body).getPropertyValue(name).trim() !== "0";
+    } catch (e) {
+      return true;
+    }
+  }
+  function soundOn() {
+    return flagOn("--lain-sound");
+  }
+  function profileMusicOn() {
+    return flagOn("--lain-profile-music");
+  }
+
   function ensureCtx() {
     if (ctx) return ctx;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -52,6 +67,7 @@
   }
 
   function startHum() {
+    if (!soundOn()) return;
     if (!ctx || humStarted) return;
     humStarted = true;
 
@@ -98,6 +114,7 @@
   }
 
   function blip(freq, dur, type, gain, pan) {
+    if (!soundOn()) return;
     if (!ctx || !master) return;
     if (ctx.state === "suspended") ctx.resume();
     const now = ctx.currentTime;
@@ -153,6 +170,7 @@
   }
 
   function playStartup() {
+    if (!soundOn()) return;
     if (!ctx || !startupBuffer || startupPlayed) return;
     if (ctx.state !== "running") return; // 还没拿到自动播放许可
     startupPlayed = true;
@@ -355,6 +373,7 @@
 
   // 个人页那段 Duvet：完整播一遍就停，不循环
   function startProfileMusic() {
+    if (!profileMusicOn()) return;
     if (!ctx || !out || profileSource) return;
     const buf = navBuffers["profile"];
     if (!buf) {
@@ -385,30 +404,34 @@
   function playNav(key) {
     if (!ctx || !out) return;
 
-    // 个人页：先响原来的短音效，再播一遍 Duvet
+    // 个人页：短音效受总音效开关控制，Duvet 受它自己的开关控制
     if (key === "profile") {
       if (profileSource) return;
-      const click = navBuffers["profileClick"];
-      if (click) {
-        if (ctx.state === "suspended") ctx.resume();
-        const s = ctx.createBufferSource();
-        const g = ctx.createGain();
-        g.gain.value = 0.5;
-        s.buffer = click;
-        s.connect(g);
-        g.connect(out);
-        s.start(0);
-        activeUntil = Math.max(activeUntil, ctx.currentTime + click.duration);
-        duckHum(Math.min(click.duration, 2));
+      if (soundOn()) {
+        const click = navBuffers["profileClick"];
+        if (click) {
+          if (ctx.state === "suspended") ctx.resume();
+          const s = ctx.createBufferSource();
+          const g = ctx.createGain();
+          g.gain.value = 0.5;
+          s.buffer = click;
+          s.connect(g);
+          g.connect(out);
+          s.start(0);
+          activeUntil = Math.max(activeUntil, ctx.currentTime + click.duration);
+          duckHum(Math.min(click.duration, 2));
+        }
       }
-      setTimeout(startProfileMusic, 260);
+      if (profileMusicOn()) setTimeout(startProfileMusic, 260);
       return;
     }
+
+    stopProfile();
+    if (!soundOn()) return;
 
     const buf = navBuffers[key];
     if (!buf) return;
     if (ctx.state === "suspended") ctx.resume();
-    stopProfile();
     const src = ctx.createBufferSource();
     const gain = ctx.createGain();
     gain.gain.value = 0.5;
@@ -580,7 +603,7 @@
 
   // 底噪淡入/淡出（一次性音效不受影响）
   function setHum(on) {
-    humBase = on ? 1 : 0;
+    humBase = on && soundOn() ? 1 : 0;
     if (!ctx || !humGain) return;
     const t = ctx.currentTime;
     humGain.gain.cancelScheduledValues(t);

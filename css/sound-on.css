@@ -1,0 +1,4 @@
+/* 由 Millennium 的条件开关注入；sound.js 读取这个属性决定要不要发声 */
+body {
+    --lain-sound: 1;
+}

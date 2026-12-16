@@ -56,39 +56,84 @@
             "values": {
                 "Off": {
                     "TargetCss": {
-                        "affects": ["^Steam$"],
+                        "affects": [
+                            "^Steam$"
+                        ],
                         "src": "./css/effects-off.css"
                     }
                 },
                 "Subtle": {
                     "TargetCss": {
-                        "affects": ["^Steam$"],
+                        "affects": [
+                            "^Steam$"
+                        ],
                         "src": "./css/effects-subtle.css"
                     }
                 },
                 "Full": {
                     "TargetCss": {
-                        "affects": ["^Steam$"],
+                        "affects": [
+                            "^Steam$"
+                        ],
                         "src": "./css/effects-full.css"
                     }
                 }
             }
         },
         "Sound (hum / hover / click)": {
-            "description": "Synthesised CRT hum and UI clicks, generated with WebAudio - no audio files involved. Starts after your first click. Turn off if you want silence.",
+            "description": "CRT hum, hover and click feedback, plus the navigation sounds and startup chime. Turn off for silence — the profile music has its own switch.",
             "tab": "Effects",
             "default": "yes",
             "values": {
                 "yes": {
                     "TargetJs": {
-                        "affects": ["^Steam$"],
+                        "affects": [
+                            "^Steam$"
+                        ],
                         "src": "./js/sound.js"
+                    },
+                    "TargetCss": {
+                        "affects": [
+                            "^Steam$"
+                        ],
+                        "src": "./css/sound-on.css"
                     }
                 },
                 "no": {
                     "TargetJs": {
-                        "affects": ["^Steam$"],
-                        "src": "./js/sound-off.js"
+                        "affects": [
+                            "^Steam$"
+                        ],
+                        "src": "./js/sound.js"
+                    },
+                    "TargetCss": {
+                        "affects": [
+                            "^Steam$"
+                        ],
+                        "src": "./css/sound-off.css"
+                    }
+                }
+            }
+        },
+        "Profile music (Duvet)": {
+            "description": "Play Bôa - Duvet (the full track, once) when you open your Steam profile. Independent of the other sound effects.",
+            "tab": "Effects",
+            "default": "yes",
+            "values": {
+                "yes": {
+                    "TargetCss": {
+                        "affects": [
+                            "^Steam$"
+                        ],
+                        "src": "./css/profile-music-on.css"
+                    }
+                },
+                "no": {
+                    "TargetCss": {
+                        "affects": [
+                            "^Steam$"
+                        ],
+                        "src": "./css/profile-music-off.css"
                     }
                 }
             }
@@ -97,7 +142,7 @@
     "author": "SUmmerLunch",
     "description": "A Serial Experiments Lain themed Steam client skin. Based on blueArchiveSteamSkin.",
     "name": "Lain",
-    "version": "1.10.9",
+    "version": "1.11.0",
     "github": {
         "owner": "SUmmerLunchhh",
         "repo_name": "Lain_Steam_Theme"

@@ -107,7 +107,8 @@ UI strings are English (a store requirement). Under Steam → Settings → Theme
   - `Off` — everything off, cheapest. Disables the power-on flash too.
   - `Subtle` (default) — light scanlines, film grain, a slow refresh band and text-decode on hover
   - `Full` — heavier scanlines, a fast refresh band, an occasional full-screen jolt and self-drawing menu borders
-- **Sound** (hum / hover / click) — turn off for silence
+- **Sound** (hum / hover / click) — turns off the CRT hum, hover/click feedback, navigation sounds and startup chime
+- **Profile music (Duvet)** — plays the full Bôa - Duvet track once when you open your profile; its own switch, independent of the other sounds
 
 The tier is handed to JavaScript through a CSS custom property (`--lain-tier`), so with `Off` the decode and jolt code never starts at all — it isn't running invisibly.
 
